@@ -19,7 +19,11 @@ elif command -v xsel &>/dev/null; then
   _vclip_paste_cmd="xsel --clipboard --output"
 else
   echo "[VClip] No se encontró xclip, xsel ni wl-copy." >&2
-  echo "[VClip] Instala uno con: sudo apt-get install xclip" >&2
+  if [[ -n "$WAYLAND_DISPLAY" ]]; then
+    echo "[VClip] Instala uno con: sudo apt-get install wl-clipboard" >&2
+  else
+    echo "[VClip] Instala uno con: sudo apt-get install xclip" >&2
+  fi
   return 1
 fi
 
@@ -29,7 +33,11 @@ function _vclip_do_copy() {
   local selection="${VCLIP_SELECTION:-clipboard}"
 
   if [[ "$_vclip_copy_cmd" == "wl-copy" ]]; then
-    wl-copy
+    if [[ "$selection" == "primary" ]]; then
+      wl-copy --primary
+    else
+      wl-copy
+    fi
   elif [[ "$_vclip_copy_cmd" == xclip* ]]; then
     xclip -selection "$selection"
   else
@@ -41,7 +49,11 @@ function _vclip_do_paste() {
   local selection="${VCLIP_SELECTION:-clipboard}"
 
   if [[ "$_vclip_paste_cmd" == "wl-paste" ]]; then
-    wl-paste
+    if [[ "$selection" == "primary" ]]; then
+      wl-paste --no-newline --primary
+    else
+      wl-paste --no-newline
+    fi
   elif [[ "$_vclip_paste_cmd" == xclip* ]]; then
     xclip -selection "$selection" -o
   else
