@@ -66,10 +66,16 @@ function _vclip_do_paste() {
 # Copia stdin o uno/varios archivos al portapapeles
 # Uso: vclip [archivo...]
 #      echo "texto" | vclip
+# Desde stdin se elimina un único salto de línea final (p. ej. `pwd | vclip`).
+# Para conservarlo: VCLIP_KEEP_NEWLINE=1
 function vclip() {
   if [[ $# -eq 0 ]]; then
     # Leer desde stdin
-    _vclip_do_copy
+    if [[ -n "$VCLIP_KEEP_NEWLINE" ]]; then
+      _vclip_do_copy
+    else
+      perl -pe 'chomp if eof' | _vclip_do_copy
+    fi
     echo "[VClip] Texto desde stdin copiado al portapapeles."
   else
     local file combined_output=""
